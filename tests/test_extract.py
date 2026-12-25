@@ -16,7 +16,15 @@ class FakeResponse:
 
 
 def test_build_request_url_includes_dataset_and_limit():
-    assert build_request_url(25).endswith("?id=fuelprice&limit=25")
+    url = build_request_url(25)
+    assert "?id=fuelprice&" in url
+    assert url.endswith("&limit=25")
+
+
+def test_build_request_url_asks_for_newest_price_rows_first():
+    url = build_request_url()
+    assert "filter=level@series_type" in url
+    assert "sort=-date" in url
 
 
 def test_fetch_fuel_prices_returns_list_and_uses_timeout(monkeypatch):

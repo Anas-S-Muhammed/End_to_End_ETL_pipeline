@@ -8,7 +8,7 @@ This project demonstrates practical data-engineering concerns beyond a single tr
 
 ## Overview
 
-The pipeline uses the `fuelprice` dataset from Malaysia's Open Data Portal at `api.data.gov.my`. The extractor requests up to 100 records without an API key. The transformer converts dates and price values into typed Python values while skipping invalid rows. The loader writes the untouched response to an append-only raw table and upserts cleaned records into an analytics table keyed by `price_date`.
+The pipeline uses the `fuelprice` dataset from Malaysia's Open Data Portal at `api.data.gov.my`. The extractor requests the newest 100 weekly price rows (`series_type` = `level`, sorted by date descending) without an API key. The transformer converts dates and price values into typed Python values while skipping invalid rows. The loader writes the untouched response to an append-only raw table and upserts cleaned records into an analytics table keyed by `price_date`.
 
 The Airflow DAG is named `fuel_price_etl`. It runs Fridays at 06:00 (`0 6 * * 5`), starts on 2026-01-01, and does not catch up missed runs. Each task may retry three times with a five-minute delay.
 
@@ -16,7 +16,7 @@ The Airflow DAG is named `fuel_price_etl`. It runs Fridays at 06:00 (`0 6 * * 5`
 
 ```mermaid
 flowchart LR
-    A[Malaysia Open Data Portal\napi.data.gov.my / fuelprice] --> B[Extract\nrequest up to 100 records]
+    A[Malaysia Open Data Portal\napi.data.gov.my / fuelprice] --> B[Extract\nnewest 100 price rows]
     B --> C[Transform\nvalidate date and type prices]
     C --> D{Data-quality gate\nmore than 50% ron95 null?}
     D -- fail --> E[Fail run]

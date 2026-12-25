@@ -42,6 +42,10 @@ def clean_records(records: list[dict]) -> list[dict]:
     """
     cleaned = []
     for raw in records:
+        # A "change_weekly" row has the same date as its price row and would
+        # overwrite the price in the upsert, so only price rows go through.
+        if isinstance(raw, dict) and raw.get("series_type", "level") != "level":
+            continue
         try:
             cleaned.append(clean_record(raw))
         except (TypeError, ValueError) as exc:

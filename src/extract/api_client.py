@@ -10,7 +10,13 @@ from src.config import API_BASE_URL, FUEL_PRICE_DATASET_ID
 
 
 def build_request_url(limit: int = 100) -> str:
-    return f"{API_BASE_URL}?id={FUEL_PRICE_DATASET_ID}&limit={limit}"
+    # Without a sort, the API returns the oldest rows first, so a limited
+    # request never reaches new prices. It also has "change_weekly" rows
+    # (week-on-week differences) next to the "level" rows that hold prices.
+    return (
+        f"{API_BASE_URL}?id={FUEL_PRICE_DATASET_ID}"
+        f"&filter=level@series_type&sort=-date&limit={limit}"
+    )
 
 
 def fetch_fuel_prices(limit: int = 100, timeout: int = 15) -> list[dict]:

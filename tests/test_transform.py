@@ -37,3 +37,12 @@ def test_clean_records_skips_bad_rows_without_failing_batch():
 def test_clean_records_skips_null_date_without_failing_batch():
     result = clean_records([{"date": None}, {"date": "2026-01-02", "ron95": 2.05}])
     assert len(result) == 1
+
+
+def test_clean_records_keeps_price_when_change_row_shares_the_date():
+    raw_batch = [
+        {"date": "2026-12-24", "series_type": "level", "ron95": 3.37},
+        {"date": "2026-12-24", "series_type": "change_weekly", "ron95": 0.0},
+    ]
+    result = clean_records(raw_batch)
+    assert [row["ron95"] for row in result] == [3.37]
